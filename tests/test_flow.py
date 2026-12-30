@@ -28,6 +28,8 @@ async def start(tmp_path, monkeypatch):
         monkeypatch.setattr(portal_module, "BASE_URL",
                             str(servers[0].make_url("")).rstrip("/"))
         monkeypatch.setattr(ha_module, "WS_URL", str(servers[1].make_url("/")))
+        monkeypatch.setattr(ha_module, "SUPERVISOR",
+                            str(servers[1].make_url("")).rstrip("/"))
         monkeypatch.setattr(main, "DATA", tmp_path)
         (tmp_path / "options.json").write_text(json.dumps({
             "email": "me@example.com", "energy_sensor": "sensor.charger",
@@ -126,3 +128,28 @@ async def test_choose_charger(start):
     await app.task
     assert app.failed and "Laadpaal 1, Laadpaal 2" in app.message
     assert not zeres.submitted
+    assert app.saved["chargers"] == ["Laadpaal 1", "Laadpaal 2"]
+
+
+async def test_settings(start):
+    app, _, ha = await start()
+    choices = await app.ha.choices()
+    assert [s["id"] for s in choices["sensors"]] == ["sensor.house", "sensor.charger"]
+    assert choices["phones"] == ["notify.mobile_app_phone"]
+
+    class Request:
+        def __init__(self, data):
+            self.data = data
+
+        async def json(self):
+            return self.data
+
+    data = {"email": " a@b.nl ", "energy_sensor": "sensor.house",
+            "notify_service": "", "notify_time": "10:30", "charger_name": ""}
+    answer = await app.web_save(Request(data))
+    assert answer.status == 200
+    assert ha.saved_options == app.options == {
+        "email": "a@b.nl", "energy_sensor": "sensor.house", "notify_service": "",
+        "notify_time": "10:30", "dry_run": True}
+    await app.web_save(Request({**data, "dry_run": False}))
+    assert app.options["dry_run"] is False

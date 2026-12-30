@@ -2,22 +2,22 @@
 
 ## Instellen
 
-Vul bij **Configuration** in:
+Start de app, zet **Show in sidebar** aan en open de pagina in de zijbalk. Vul bij **Instellingen** in:
 
 | Veld | Wat |
 |---|---|
 | E-mailadres | Het adres waarmee je inlogt bij Mijn Zeres |
-| Sensor met de meterstand | De oplopende kWh-stand van de MID-meter in je laadpaal |
-| Telefoon voor de meldingen | De notify-actie van je telefoon, bijvoorbeeld `notify.mobile_app_mijn_telefoon` |
+| Sensor met de meterstand | Kies de oplopende kWh-stand van de MID-meter in je laadpaal |
+| Telefoon voor de meldingen | Kies je telefoon uit de lijst, of Geen meldingen |
 | Tijd van de melding | Vanaf dit tijdstip op de eerste dag van een nieuw kwartaal |
-| Naam van de laadpaal | Alleen nodig bij meer dan één laadpaal, precies zoals in het portaal |
+| Laadpaal bij Zeres | Verschijnt alleen als er na het inloggen meer dan één laadpaal blijkt te zijn |
 | Proefdraaien | Alles invullen, maar niet versturen |
 
-Start de app en zet **Show in sidebar** aan. Je kunt alles ook op die pagina doen, zonder telefoon.
+Wijzigingen gelden meteen. Je kunt dezelfde instellingen ook op het tabblad **Configuration** aanpassen, maar dan zonder keuzelijsten en moet je de app daarna herstarten. Doorgeven kan ook helemaal op de pagina, zonder telefoon.
 
 ## Eerst proefdraaien
 
-Proefdraaien staat aan. Druk op **Start**, vul de code uit de mail in en vergelijk het ingevulde formulier met je eigen cijfers. Klopt het, zet proefdraaien dan uit en herstart de app.
+Proefdraaien staat aan. Druk op **Start**, vul de code uit de mail in en vergelijk het ingevulde formulier met je eigen cijfers. Klopt het, zet proefdraaien dan uit bij **Instellingen**.
 
 ## Hoe de kWh worden berekend
 

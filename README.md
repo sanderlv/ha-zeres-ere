@@ -31,7 +31,10 @@ Het kan ook op de pagina van de app in Home Assistant:
 
 1. Ga naar **Settings > Apps**, open de app-winkel en voeg via het menu bij **Repositories** toe: `https://github.com/sanderlv/ha-zeres-ere`
 2. Installeer **ERE doorgeven voor Zeres**. Dat duurt een paar minuten, want de browser wordt mee geïnstalleerd (enkele honderden MB).
-3. Vul de instellingen in en start de app.
+3. Start de app, zet **Show in sidebar** aan en open de pagina in de zijbalk.
+4. Kies bij **Instellingen** je sensor en telefoon uit de lijst en vul je e-mailadres in.
+
+![Instellingen](docs/settings.png)
 
 Proefdraaien staat standaard aan: alles wordt ingevuld, maar niets verstuurd. De uitleg per instelling staat in de [documentatie](zeres_ere/DOCS.md).
 

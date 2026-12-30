@@ -30,6 +30,16 @@
     color: var(--text); }
   img { max-width: 100%; margin-top: 20px; border: 1px solid var(--line);
     border-radius: 8px; background: #fff; }
+  details { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 16px; }
+  summary { cursor: pointer; font-weight: 600; }
+  #settings { display: block; }
+  #settings label { display: block; margin-top: 16px; font-size: 14px; }
+  #settings input:not([type=checkbox]), select { display: block; width: 100%;
+    margin-top: 4px; font: inherit; font-size: 16px; padding: 10px 12px;
+    border-radius: 8px; border: 1px solid var(--line); background: var(--page);
+    color: var(--text); }
+  #settings .check { display: flex; gap: 10px; align-items: center; font-size: 16px; }
+  #settings .check input { flex: none; width: 20px; height: 20px; accent-color: var(--main); }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -50,6 +60,25 @@
     <button data-action="ZERES_ERE_CANCEL">Stoppen</button>
   </div>
   <img id="picture" alt="Het ingevulde formulier in het portaal van Zeres" hidden>
+  <details id="panel">
+    <summary>Instellingen</summary>
+    <form id="settings">
+      <label>E-mailadres bij Zeres
+        <input name="email" type="email" required></label>
+      <label>Meterstand van je laadpaal
+        <select name="energy_sensor" required></select></label>
+      <label>Telefoon voor de meldingen
+        <select name="notify_service"></select></label>
+      <label>Tijd van de melding
+        <input name="notify_time" type="time" required></label>
+      <label id="charger">Laadpaal bij Zeres
+        <select name="charger_name"></select></label>
+      <label class="check"><input name="dry_run" type="checkbox">
+        Proefdraaien: wel invullen, niet versturen</label>
+      <div class="row"><button class="main">Opslaan</button></div>
+      <p id="saved" role="status"></p>
+    </form>
+  </details>
 </main>
 <script>
   const el = (id) => document.getElementById(id);
@@ -80,6 +109,60 @@
     act("ZERES_ERE_CODE", el("digits").value);
     el("digits").value = "";
   });
+  const CHARGER = /laadpaal|charger|wallbox|peblar|alfen|easee|zaptec|nexblue|evbox|ohme|v2c|laadstation/i;
+  const form = el("settings");
+  function fill(select, items, value) {
+    if (value && !items.some((i) => i.id === value))
+      items = [{ id: value, name: value + " (niet gevonden)" }, ...items];
+    const options = (list) => list.map((i) => new Option(i.name, i.id));
+    const likely = items.filter((i) => i.likely);
+    select.replaceChildren();
+    if (likely.length) {
+      for (const [title, list] of [["Waarschijnlijk je laadpaal", likely],
+                                   ["Andere sensoren", items.filter((i) => !i.likely)]]) {
+        const group = document.createElement("optgroup");
+        group.label = title;
+        group.append(...options(list));
+        if (list.length) select.append(group);
+      }
+    } else select.append(...options(items));
+    select.value = value || "";
+  }
+  async function loadSettings() {
+    const answer = await fetch("settings");
+    const s = await answer.json();
+    if (!answer.ok) { notice(s.error, true); return; }
+    const o = s.options;
+    form.email.value = o.email;
+    form.notify_time.value = o.notify_time;
+    form.dry_run.checked = o.dry_run;
+    fill(form.energy_sensor, [{ id: "", name: "Kies een sensor" }, ...s.sensors.map((x) => ({
+      id: x.id, name: `${x.name} (${x.id})`, likely: CHARGER.test(x.id + x.name) }))],
+      o.energy_sensor);
+    fill(form.notify_service, [{ id: "", name: "Geen meldingen" }, ...s.phones.map((id) => ({
+      id, name: id.replace("notify.mobile_app_", "").replaceAll("_", " ") }))],
+      o.notify_service);
+    fill(form.charger_name, [{ id: "", name: "Automatisch" },
+      ...s.chargers.map((name) => ({ id: name, name }))], o.charger_name);
+    el("charger").hidden = s.chargers.length < 2 && !o.charger_name;
+    if (!o.email || !o.energy_sensor) el("panel").open = true;
+  }
+  function notice(text, failed) {
+    el("saved").textContent = text;
+    el("saved").className = failed ? "failed" : "";
+  }
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    data.dry_run = form.dry_run.checked;
+    const answer = await fetch("settings", { method: "POST", body: JSON.stringify(data) });
+    if (answer.ok) { notice("Opgeslagen."); refresh(); }
+    else notice((await answer.json()).error, true);
+  });
+  el("panel").addEventListener("toggle", () => {
+    if (el("panel").open) { notice(""); loadSettings(); }
+  });
+  loadSettings();
   refresh();
   setInterval(refresh, 1500);
 </script>

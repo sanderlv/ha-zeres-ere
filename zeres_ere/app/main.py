@@ -124,7 +124,7 @@ class App:
                 if not self.options[key]:
                     raise PortalError(
                         "Vul eerst je e-mailadres en de sensor in bij "
-                        "Configuration.")
+                        "Instellingen.")
             await self.report(previous_quarter_end(self.now().date()))
         except Cancelled:
             await self.finish("Gestopt. Er is niets verstuurd.")
@@ -156,7 +156,11 @@ class App:
                     "De code werd drie keer geweigerd. Begin opnieuw.")
 
             self.show("busy", "Bezig met het invullen van het formulier…")
-            last = await portal.open_charger(self.options.get("charger_name"))
+            try:
+                last = await portal.open_charger(self.options.get("charger_name"))
+            finally:
+                if portal.chargers:
+                    self.save(chargers=portal.chargers)
             if last and last >= end:
                 self.save(done=end.isoformat())
                 await self.finish(
@@ -227,6 +231,33 @@ class App:
         return web.Response(body=self.picture, content_type="image/png",
                             headers={"Cache-Control": "no-store"})
 
+    async def web_settings(self, _request):
+        try:
+            choices = await self.ha.choices()
+        except HaError as err:
+            return web.json_response({"error": str(err)}, status=503)
+        return web.json_response({
+            "options": self.options, **choices,
+            "chargers": self.saved.get("chargers", [])})
+
+    async def web_save(self, request):
+        data = await request.json()
+        if self.task and not self.task.done():
+            return web.json_response(
+                {"error": "Wacht tot het doorgeven klaar is."}, status=409)
+        options = {key: str(data.get(key, "")).strip() for key in
+                   ("email", "energy_sensor", "notify_service", "notify_time")}
+        # Only an explicit "off" may turn the dry run off.
+        options["dry_run"] = data.get("dry_run") is not False
+        if charger := str(data.get("charger_name") or "").strip():
+            options["charger_name"] = charger
+        try:
+            await self.ha.save_options(options)
+        except HaError as err:
+            return web.json_response({"error": str(err)}, status=400)
+        self.options = options
+        return web.json_response({})
+
     async def web_action(self, request):
         data = await request.json()
         self.act(data.get("action"), data.get("text"))
@@ -251,6 +282,8 @@ async def main():
         web.get("/state", app.web_state),
         web.get("/picture", app.web_picture),
         web.post("/action", app.web_action),
+        web.get("/settings", app.web_settings),
+        web.post("/settings", app.web_save),
     ])
     runner = web.AppRunner(server)
     await runner.setup()

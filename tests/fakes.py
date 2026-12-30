@@ -68,6 +68,7 @@ class Ha:
         self.notifications, self.queries = [], []
         self.ws = None
         self.event_id = None
+        self.saved_options = None
 
     async def press(self, action, text=None):
         await self.ws.send_json({"type": "event", "id": self.event_id, "event": {
@@ -87,6 +88,18 @@ class Ha:
                     result = {"time_zone": "Europe/Amsterdam"}
                 elif data["type"] == "subscribe_events":
                     self.event_id = data["id"]
+                elif data["type"] == "get_states":
+                    energy = {"device_class": "energy",
+                              "state_class": "total_increasing"}
+                    result = [
+                        {"entity_id": "sensor.house", "attributes":
+                            {**energy, "friendly_name": "Huis verbruik"}},
+                        {"entity_id": "sensor.charger", "attributes":
+                            {**energy, "friendly_name": "Laadpaal totaal"}},
+                        {"entity_id": "sensor.power", "attributes":
+                            {"device_class": "power"}}]
+                elif data["type"] == "get_services":
+                    result = {"notify": {"mobile_app_phone": {}, "notify": {}}}
                 elif data["type"] == "call_service":
                     self.notifications.append(data["service_data"])
                 elif data["type"] == "recorder/statistics_during_period":
@@ -100,6 +113,11 @@ class Ha:
                                     "success": True, "result": result})
             return ws
 
+        async def options(request):
+            self.saved_options = (await request.json())["options"]
+            return web.json_response({"result": "ok"})
+
         app = web.Application()
+        app.router.add_post("/addons/self/options", options)
         app.router.add_get("/", handler)
         return app

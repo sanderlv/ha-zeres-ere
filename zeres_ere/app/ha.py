@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 import aiohttp
 
 LOG = logging.getLogger("ha")
+SUPERVISOR = os.environ.get("SUPERVISOR_URL", "http://supervisor")
 WS_URL = os.environ.get("HA_WS_URL", "ws://supervisor/core/websocket")
 TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
 
@@ -111,6 +112,39 @@ class HomeAssistant:
                 "message": message,
                 "data": {"tag": "zeres_ere", "actions": actions or []},
             })
+
+    async def choices(self) -> dict:
+        """Sensors and phones to choose from on the settings page."""
+        sensors = []
+        for state in await self.call("get_states"):
+            info = state["attributes"]
+            if (state["entity_id"].startswith("sensor.")
+                    and info.get("device_class") == "energy"
+                    and info.get("state_class") in ("total", "total_increasing")):
+                sensors.append({"id": state["entity_id"],
+                                "name": info.get("friendly_name", state["entity_id"])})
+        services = (await self.call("get_services")).get("notify", {})
+        phones = [f"notify.{name}" for name in services
+                  if name.startswith("mobile_app_")]
+        return {"sensors": sorted(sensors, key=lambda s: s["name"].lower()),
+                "phones": sorted(phones)}
+
+    async def save_options(self, options: dict):
+        """Store the options, so the Configuration tab shows the same values."""
+        try:
+            async with aiohttp.ClientSession() as session:
+                async with session.post(
+                    f"{SUPERVISOR}/addons/self/options",
+                    json={"options": options},
+                    headers={"Authorization": f"Bearer {TOKEN}"},
+                    timeout=aiohttp.ClientTimeout(total=20),
+                ) as response:
+                    answer = await response.json(content_type=None)
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+            raise HaError("Opslaan is niet gelukt. Probeer het opnieuw.") from None
+        if not isinstance(answer, dict) or answer.get("result") != "ok":
+            LOG.warning("Options refused: %s", answer)
+            raise HaError("Home Assistant accepteert deze instellingen niet.")
 
     async def charged(self, sensor: str, first: date, last: date) -> float:
         """kWh charged from the start of `first` to the end of `last`."""

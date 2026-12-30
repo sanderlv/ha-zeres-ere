@@ -32,6 +32,7 @@ class Portal:
         self._browser = None
         self.page = None
         self._form = None
+        self.chargers: list[str] = []
 
     async def __aenter__(self):
         self._playwright = await async_playwright().start()
@@ -64,7 +65,7 @@ class Portal:
         except TimeoutError:
             raise PortalError(
                 "Zeres vroeg niet om een code. Controleer je e-mailadres bij "
-                "Configuration.") from None
+                "Instellingen.") from None
         if not await self.page.locator(CODE).count():
             raise PortalError(
                 "Zeres vraagt om een wachtwoord. Deze app werkt alleen met "
@@ -113,6 +114,7 @@ class Portal:
             (await forms.nth(i).locator(heading).inner_text()).strip()
             for i in range(await forms.count())
         ]
+        self.chargers = names
         if name:
             matches = [i for i, found in enumerate(names)
                        if found.lower() == name.strip().lower()]
@@ -120,7 +122,7 @@ class Portal:
             matches = list(range(len(names)))
         if len(matches) != 1:
             raise PortalError(
-                "Kies bij Configuration welke laadpaal het is. In het portaal "
+                "Kies bij Instellingen welke laadpaal het is. In het portaal "
                 f"staan: {', '.join(names)}.")
         self._form = forms.nth(matches[0])
         dates = parse_reported_dates(await self._reported())
