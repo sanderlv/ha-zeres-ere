@@ -12,11 +12,9 @@ Home Assistant-app die elk kwartaal je laadstroom doorgeeft in het portaal van [
 2. Zeres mailt je een code. Die vul je in de volgende melding in.
 3. De app vult het formulier in en laat zien wat er wordt doorgegeven. Pas na jouw **Doorgeven** wordt het verstuurd.
 
-Het kan ook op de pagina van de app in Home Assistant:
+Het kan ook helemaal op de pagina van de app in Home Assistant:
 
-| Code invullen | Controleren en doorgeven |
-|---|---|
-| ![Code invullen](docs/code.png) | ![Controleren en doorgeven](docs/confirm.png) |
+![Van Start tot doorgegeven](docs/demo.gif)
 
 *Voorbeeldgegevens uit een nagebouwd portaal.*
 

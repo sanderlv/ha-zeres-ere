@@ -14,7 +14,10 @@ v.onclick=()=>{if(boxes.map(x=>x.value).join('')==='123456')location='/nl/portal
 ONE = "<input name=otc>"
 SIX = "".join(f"<input id=codeEntry-{i} maxlength=1 size=1>" for i in range(6))
 
-CHARGER = """<h2>{name}</h2><div style="padding:16px;font:15px sans-serif"><b>Laadstroom doorgeven</b>
+CHARGER = """<style>body{{width:560px}}h2{{font:600 20px sans-serif}}
+label{{display:block;margin:12px 0 4px}}form input,form button{{font:inherit;padding:9px;width:100%;box-sizing:border-box}}
+form button{{margin-top:14px}}ul{{padding-left:20px}}</style>
+<h2>{name}</h2><div style="padding:16px;font:18px sans-serif"><b>Laadstroom doorgeven</b>
 <form action="javascript:void 0"><input type=hidden name=chargePointId value=x>
 <label for=k{i}>Laadstroom (kWh)</label> <input id=k{i} required name=readingKwh>
 <label for=d{i}>Datum</label> <input id=d{i} required><input type=hidden name=readingDate>
@@ -52,7 +55,7 @@ class Zeres:
 
         async def submit(request):
             self.submitted.append(__import__("json").loads(await request.text()))
-            return web.Response(text="t/m 31 dec 2026 x kWh")
+            return web.Response(text="t/m 31 dec 2026 1.023,4 kWh")
 
         app.add_routes([
             web.get("/api/auth/entra/start", login), web.post("/mail", mail),
