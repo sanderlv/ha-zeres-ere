@@ -24,8 +24,8 @@ def test_first_open_day():
 
 
 def test_reported_dates():
-    texts = ["t/m 30 dec 2026\n4.090 kWh Verwijderen", "t/m 1 mrt 2027", "x"]
-    assert parse_reported_dates(texts) == [date(2026, 12, 30), date(2027, 3, 1)]
+    texts = ["t/m 15 nov 2026\n1.250 kWh Verwijderen", "t/m 1 mrt 2027", "x"]
+    assert parse_reported_dates(texts) == [date(2026, 11, 15), date(2027, 3, 1)]
 
 
 def test_numbers():
