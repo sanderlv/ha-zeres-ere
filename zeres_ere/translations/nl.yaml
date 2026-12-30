@@ -1,0 +1,19 @@
+configuration:
+  email:
+    name: E-mailadres
+    description: Het e-mailadres waarmee je inlogt bij Mijn Zeres. Daar komt ook de code binnen.
+  energy_sensor:
+    name: Sensor met de meterstand
+    description: De oplopende kWh-stand van de MID-meter in je laadpaal, bijvoorbeeld sensor.laadpaal_lifetime_energy.
+  notify_service:
+    name: Telefoon voor de meldingen
+    description: De notify-actie van je telefoon, bijvoorbeeld notify.mobile_app_mijn_telefoon.
+  notify_time:
+    name: Tijd van de melding
+    description: Vanaf dit tijdstip, op de eerste dag van een nieuw kwartaal. Daarna elke dag tot het gelukt is.
+  charger_name:
+    name: Naam van de laadpaal bij Zeres
+    description: Alleen nodig als je meer dan een laadpaal bij Zeres hebt, bijvoorbeeld Laadpaal 1.
+  dry_run:
+    name: Proefdraaien
+    description: Alles invullen, maar niet versturen. Zet dit uit als de proef klopt.

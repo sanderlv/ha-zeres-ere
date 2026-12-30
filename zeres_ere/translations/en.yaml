@@ -1,0 +1,19 @@
+configuration:
+  email:
+    name: Email address
+    description: The address you use to sign in to Mijn Zeres. The code is sent there too.
+  energy_sensor:
+    name: Meter reading sensor
+    description: The increasing kWh reading of the MID meter in your charger, e.g. sensor.charger_lifetime_energy.
+  notify_service:
+    name: Phone for notifications
+    description: The notify action of your phone, e.g. notify.mobile_app_my_phone.
+  notify_time:
+    name: Notification time
+    description: From this time on the first day of a new quarter, then daily until it is done.
+  charger_name:
+    name: Charger name at Zeres
+    description: Only needed if you have more than one charger at Zeres, e.g. Laadpaal 1.
+  dry_run:
+    name: Dry run
+    description: Fill in everything but do not submit. Turn this off once the trial looks right.

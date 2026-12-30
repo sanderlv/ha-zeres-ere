@@ -1,0 +1,28 @@
+name: ERE doorgeven voor Zeres
+version: "0.1.0"
+slug: zeres_ere
+description: Geeft elk kwartaal je laadstroom uit Home Assistant door in het portaal van Zeres (onofficieel)
+url: https://github.com/sanderlv/ha-zeres-ere
+arch:
+  - amd64
+  - aarch64
+stage: experimental
+startup: application
+boot: auto
+homeassistant_api: true
+ingress: true
+panel_icon: mdi:ev-station
+panel_title: Zeres ERE
+options:
+  email: ""
+  energy_sensor: ""
+  notify_service: ""
+  notify_time: "09:00"
+  dry_run: true
+schema:
+  email: str
+  energy_sensor: str
+  notify_service: str
+  notify_time: match(^([01]\d|2[0-3]):[0-5]\d$)
+  charger_name: str?
+  dry_run: bool
