@@ -27,8 +27,12 @@ Het kan ook helemaal op de pagina van de app in Home Assistant:
 
 ## Installeren
 
-1. Ga naar **Settings > Apps**, open de app-winkel en voeg via het menu bij **Repositories** toe: `https://github.com/sanderlv/ha-zeres-ere`
-2. Installeer **ERE doorgeven voor Zeres**. Dat duurt een paar minuten, want de browser wordt mee geïnstalleerd (enkele honderden MB).
+1. Klik op de knop en bevestig in Home Assistant dat je deze repository wilt toevoegen:
+
+   [![Toevoegen aan Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fsanderlv%2Fha-zeres-ere)
+
+   Werkt de knop niet? Ga naar **Settings > Apps**, open de app-winkel en voeg via het menu bij **Repositories** toe: `https://github.com/sanderlv/ha-zeres-ere`
+2. Zoek in de app-winkel **ERE doorgeven voor Zeres** en installeer hem. Dat duurt een paar minuten, want de browser wordt mee geïnstalleerd (enkele honderden MB).
 3. Start de app, zet **Show in sidebar** aan en open de pagina in de zijbalk.
 4. Kies bij **Instellingen** je sensor en telefoon uit de lijst en vul je e-mailadres in.
 
