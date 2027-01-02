@@ -49,7 +49,8 @@
   <p class="soft" id="quarter"></p>
   <p class="soft" id="dry" hidden>Proefdraaien staat aan: er wordt niets verstuurd.</p>
   <p id="message" role="status"></p>
-  <div class="row" id="idle" hidden><button class="main" data-action="ZERES_ERE_START">Start</button></div>
+  <div class="row" id="idle" hidden><button class="main" data-action="ZERES_ERE_START">Start</button>
+    <button id="done">Al doorgegeven</button></div>
   <form id="code" hidden>
     <input id="digits" inputmode="numeric" autocomplete="one-time-code" aria-label="Code uit de mail" placeholder="Code uit de mail" required>
     <button class="main">Verder</button>
@@ -90,7 +91,9 @@
     if (key === shown) return;
     shown = key;
     el("quarter").textContent = s.quarter[0].toUpperCase() + s.quarter.slice(1) +
-      (s.done ? " is afgehandeld." : " is nog niet doorgegeven via deze app.");
+      (s.done ? " is afgehandeld." : " staat nog open in deze app.");
+    el("done").hidden = s.done;
+    el("done").onclick = () => act("ZERES_ERE_DONE_" + s.quarter_end);
     el("dry").hidden = !s.dry_run;
     el("message").textContent = s.message;
     el("message").className = s.failed ? "failed" : "";

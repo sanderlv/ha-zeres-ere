@@ -8,7 +8,7 @@ Home Assistant-app die elk kwartaal je laadstroom doorgeeft in het portaal van [
 
 ## Zo werkt het
 
-1. Op de eerste dag van een nieuw kwartaal krijg je een melding op je telefoon. Je tikt op **Start**.
+1. Op de eerste dag van een nieuw kwartaal krijg je een melding op je telefoon. Je tikt op **Start**, of op **Al doorgegeven** als je het zelf al in het portaal hebt ingevuld.
 2. Zeres mailt je een code. Die vul je in de volgende melding in.
 3. De app vult het formulier in en laat zien wat er wordt doorgegeven. Pas na jouw **Doorgeven** wordt het verstuurd.
 

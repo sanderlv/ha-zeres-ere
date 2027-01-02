@@ -27,6 +27,10 @@ Staat er nog geen opgave in het portaal, dan telt de app vanaf 1 januari van dat
 
 Gaan de statistieken niet ver genoeg terug, dan stopt de app en geef je die periode zelf door.
 
+## Zelf al doorgegeven
+
+De app ziet pas na het inloggen wat er in het portaal staat. Heb je een kwartaal zelf in het portaal ingevuld, tik dan op **Al doorgegeven** in de melding of op de pagina. Je krijgt dan pas in het volgende kwartaal weer een melding.
+
 ## Als het misgaat
 
 - **Zeres vraagt om een wachtwoord:** de app werkt alleen met inloggen via een code per mail.

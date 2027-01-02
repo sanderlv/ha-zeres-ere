@@ -1,5 +1,5 @@
 name: ERE doorgeven voor Zeres
-version: "0.2.0"
+version: "0.2.1"
 slug: zeres_ere
 description: Geeft elk kwartaal je laadstroom uit Home Assistant door in het portaal van Zeres (onofficieel)
 url: https://github.com/sanderlv/ha-zeres-ere

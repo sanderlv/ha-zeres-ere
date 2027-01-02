@@ -153,3 +153,20 @@ async def test_settings(start):
         "notify_time": "10:30", "dry_run": True}
     await app.web_save(Request({**data, "dry_run": False}))
     assert app.options["dry_run"] is False
+
+
+async def test_already_done_stops_the_reminders(start):
+    app, zeres, ha = await start()
+    reminders = asyncio.create_task(app.reminders())
+    await until(lambda: ha.notifications)
+    titles = [a["title"] for a in ha.notifications[0]["data"]["actions"]]
+    assert titles == ["Start", "Al doorgegeven"]
+    await ha.press(main.DONE + "2026-09-30")  # Old notification: ignored.
+    await ha.press(ha.notifications[0]["data"]["actions"][1]["action"])
+    await until(lambda: app.saved.get("done") == "2026-12-31")
+    reminders.cancel()
+    app.saved["asked"] = "2026-12-31"  # Next day: would ask again if still open.
+    reminders = asyncio.create_task(app.reminders())
+    await asyncio.sleep(0.5)
+    reminders.cancel()
+    assert len(ha.notifications) == 1 and zeres.mailed == []

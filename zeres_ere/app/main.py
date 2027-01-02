@@ -27,6 +27,8 @@ START = "ZERES_ERE_START"
 CODE = "ZERES_ERE_CODE"
 CONFIRM = "ZERES_ERE_CONFIRM"
 CANCEL = "ZERES_ERE_CANCEL"
+# Followed by the last day of the quarter, so an old notification does no harm.
+DONE = "ZERES_ERE_DONE_"
 
 
 class Cancelled(Exception):
@@ -56,6 +58,9 @@ class App:
         if action == START and (self.task is None or self.task.done()):
             self.task = asyncio.create_task(self.run())
             return
+        if action and action.startswith(DONE):
+            self.mark_done(action.removeprefix(DONE))
+            return
         if self.answer is None or self.answer.done():
             return
         if action == CANCEL:
@@ -66,6 +71,14 @@ class App:
                 self.answer.set_result(digits)
         elif action == CONFIRM and self.step == "confirm":
             self.answer.set_result(True)
+
+    def mark_done(self, quarter_end: str):
+        """The user reported this quarter in the portal; stop asking."""
+        end = previous_quarter_end(self.now().date())
+        if quarter_end == end.isoformat() and self.step == "idle":
+            self.save(done=quarter_end)
+            self.show("idle", f"Genoteerd. Je krijgt geen meldingen meer over "
+                              f"{quarter_label(end)}.")
 
     async def wait_for_user(self, step: str, message: str, timeout: int):
         self.answer = asyncio.get_running_loop().create_future()
@@ -207,7 +220,8 @@ class App:
                 self.save(asked=today.isoformat())
                 await self.notify(
                     f"Laadstroom van {quarter_label(end)} doorgeven?",
-                    [{"action": START, "title": "Start"}])
+                    [{"action": START, "title": "Start"},
+                     {"action": f"{DONE}{end}", "title": "Al doorgegeven"}])
             await asyncio.sleep(60)
 
     # ---- web page ----
@@ -222,6 +236,7 @@ class App:
             "picture": self.picture is not None,
             "dry_run": self.options["dry_run"],
             "quarter": quarter_label(end),
+            "quarter_end": end.isoformat(),
             "done": self.saved.get("done") == end.isoformat(),
         })
 
